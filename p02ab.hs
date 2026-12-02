@@ -55,10 +55,7 @@ main = do   putStrLn "Advent of Code 2026 - day 2  (Haskell)"
             print $ runRobotProgram1 wayPointsPattern day2
             putStr "The travel distance for part two is: "
             print $ runRobotProgram2b wayPointsPattern day2
-
-
             putStrLn "0K.\n"
 
-            print $ length day2
         
 -- End of code
