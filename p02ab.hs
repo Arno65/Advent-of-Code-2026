@@ -17,6 +17,7 @@ filename = "data/inputDay02_2026.txt"
 wayPointsPattern :: String
 wayPointsPattern = concat $ repeat "roygbv"
 
+-- Walk the walk...
 runRobotProgram1 :: String -> String -> Int
 runRobotProgram1 _            []            = 0
 runRobotProgram1 (_:cPattern) (p:rProgram)  = distance + runRobotProgram1 remainingPattern rProgram
@@ -34,7 +35,7 @@ runRobotProgram2a (r:cPattern) program = runRobotProgram1 (r:cPattern) rearrange
         orderBy []      _       = []
         orderBy (s:rsp) program = filter (==s) program ++ orderBy rsp (filter (/=s) program)
 
--- The Quick verion based on logic - not on counting
+-- The Quick verion based on logic & counting, not on walking the walk
 runRobotProgram2b :: String -> String -> Int
 runRobotProgram2b (r:cPattern) program = distance
     where
