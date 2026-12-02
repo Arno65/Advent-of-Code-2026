@@ -42,7 +42,7 @@ runRobotProgram2b (r:cPattern) program = distance
         numberOfInstructions    = 1 + length (takeWhile (/=r) cPattern)
         programLength           = length program
         -- because ALL instuctions "roygbv" are in the program, 
-        -- the first (red) instruction will only 6 steps for every 'red' in the program
+        -- the first (red) instruction will do 6 steps for every 'red' in the program
         -- the rest of all (colours) instructions will do a first step of 5 and the rest are all 6 steps
         distance                = (programLength - (numberOfInstructions - 1)) * numberOfInstructions
                                 + (numberOfInstructions - 1) * (numberOfInstructions - 1)
