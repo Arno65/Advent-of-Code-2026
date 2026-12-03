@@ -22,37 +22,38 @@
   [file]
   (->> file
        slurp
-       (str/split-lines)))
+       str/split-lines))
 
-(defn get-all-tree-positions 
+(defn get-all-tree-positions
   [forest]
   (for [[y trees] (map-indexed vector forest)
         [x tree]  (map-indexed vector trees)
         :when (= tree tree-char)]
     [x y]))
 
-(def tree-positions (get-all-tree-positions (get-forest "./data/inputDay03_2026.txt")))
+(def tree-positions 
+  (-> "./data/inputDay03_2026.txt"
+      get-forest
+      get-all-tree-positions))
 
-(defn has-square? [[x1 y1] [x2 y2] xy-set]
+(defn has-square?
+  [[x1 y1] [x2 y2] xy-set]
   (let [dx (- x2 x1)
-        dy (- y2 y1)
-        x3 (- x2 dy)
-        y3 (+ y2 dx)
-        x4 (- x3 dx)
-        y4 (- y3 dy)]
-    (and (contains? xy-set [x3 y3])
-         (contains? xy-set [x4 y4]))))
+        dy (- y2 y1)]
+    (and (contains? xy-set [(- x2 dy) (+ y2 dx)])
+         (contains? xy-set [(- x1 dy) (+ y1 dx)]))))
 
-(defn count-squares [tree-positions rotation]
-  (loop [positions (seq tree-positions)
+(defn count-squares
+  [tree-positions rotate?]
+  (loop [[position1 & remaining] (seq tree-positions)
          total 0]
-    (if-let [[[tpx tpy] & remaining] positions]
-      (let [xy-set (set remaining)
+    (if position1
+      (let [xy-set  (set remaining)
             matches (count
-                     (for [[px py] remaining
-                           :when (and (or (= rotation rotate) (= py tpy))
-                                      (has-square? [tpx tpy] [px py] xy-set))]
-                       1))]
+                     (filter (fn [position2]
+                               (and (or (= rotate? rotate) (= (second position1) (second position2)))
+                                    (has-square? position1 position2 xy-set)))
+                             remaining))]
         (recur remaining (+ total matches)))
       total)))
 
