@@ -6,6 +6,7 @@ My main programming language is Haskell. Clojure just for the fun of it and lear
 Spoiler alert: All code has the final results of the tasks in the comment section at the beginning of the code.\
 Also note that these final results are obtained with the puzzle input from my Advent-of-Code-2026 account.
 
-Day 1,2 and 3 have solutions in Haskell and Clojure.
+Day 1,2 and 3 have solutions in Haskell and Clojure.\
+Day 4 has a solutions in Haskell.
 
 Happy coding!
