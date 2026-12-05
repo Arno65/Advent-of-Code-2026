@@ -28,19 +28,16 @@ minimalInstructions barcode
                             Just c  -> c == cc && check xs seen
                             Nothing -> check xs ((mod ix p, cc) : seen)
 
-countInstructions1 :: [String] -> Int
-countInstructions1 = sum . map minimalInstructions
-
-countInstructions2 :: [String] -> Int
-countInstructions2 = minimalInstructions . concat
+countInstructions :: [String] -> Int
+countInstructions = sum . map minimalInstructions
 
 main :: IO ()
 main = do   putStrLn "Advent of Code 2026 - day 4  (Haskell)"
             barcodes <- lines <$> readFile filename
             putStr "The total number of required instructions is:  "
-            print $ countInstructions1 barcodes
+            print $ countInstructions barcodes
             putStr "The fewest number of instructions required is: "
-            print $ countInstructions2 barcodes
+            print $ countInstructions [concat barcodes]
             putStrLn "0K.\n"
         
 -- End of code
