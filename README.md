@@ -8,6 +8,5 @@ Also note that these final results are obtained with the puzzle input from my Ad
 
 Day 1,2 and 3 have solutions in Haskell and Clojure.\
 Day 4 and 5 have solutions in Haskell.\
-I'm planning a more efficient and compact refactor for day 5.
 
 Happy coding!
