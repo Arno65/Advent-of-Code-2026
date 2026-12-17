@@ -7,6 +7,6 @@ Spoiler alert: All code has the final results of the tasks in the comment sectio
 Also note that these final results are obtained with the puzzle input from my Advent-of-Code-2026 account.
 
 Day 1,2 and 3 have solutions in Haskell and Clojure.\
-Day 4 and 5 have solutions in Haskell.\
+Day 4,5 and 6 have solutions in Haskell.
 
 Happy coding!
