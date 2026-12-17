@@ -49,7 +49,6 @@ usort (e:rl) = usort smaller ++ [e] ++ usort bigger
 -- ----------- ----------- ----------- ----------- ----------- ----------- ----------- ---------
 -- Parse data
 --
-
 parseInstructions :: [String] -> Instructions
 parseInstructions xss = getAllInstructions firstParse allIDs 
     where
@@ -85,29 +84,11 @@ getAllInstructions xs ids = map (getAllInstructions' xs) ids
 -- ----------- ----------- ----------- ----------- ----------- ----------- ----------- ---------
 -- Part one
 --
-removeLinkedID :: Instructions -> IDPair -> Instructions
-removeLinkedID instructions (si,li)   
-    | selected1    == [] || selected2    == []  = instructions
-    -- ???
-    | removedLink1 == [] && removedLink2 == []  =                                           remainingInstructions
-    | removedLink1 == []                        = [(li,removedLink2)]                   ++  remainingInstructions
-    | removedLink2 == []                        = [(si,removedLink1)]                   ++  remainingInstructions
-    | otherwise                                 = [(si,removedLink1),(li,removedLink2)] ++  remainingInstructions
-        where
-            selected1                   = filter (\(i,_) -> i == si) instructions
-            selected2                   = filter (\(i,_) -> i == li) instructions
-            selectedInstructionLink1    = snd $ head selected1
-            removedLink1                = filter (/= li) selectedInstructionLink1
-            selectedInstructionLink2    = snd $ head selected2
-            removedLink2                = filter (/= si) selectedInstructionLink2
-            remainingInstructions       = filter (\(i,_) -> i /= si && i /= li) instructions
-
-removeLinkedIDs :: Instructions -> IDPairs -> Instructions
-removeLinkedIDs instructions []             = instructions
-removeLinkedIDs instructions (lp12:rls)  = removeLinkedIDs (removeLinkedID instructions lp12) rls
-
-getInstruction :: Int -> Instructions -> Instructions
-getInstruction cID = filter (\(i,_) -> i == cID)  
+findMiddleID :: Grid -> Int
+findMiddleID grid = grid !! (my `div` 2) !! (mx `div` 2)
+    where
+        mx = length $ head grid 
+        my = length grid
 
 -- First step, a corner and a direction
 makeGrid :: Instructions -> Grid
@@ -129,25 +110,6 @@ makeGrid instructions = toXYGrid $ makeGrid' nextInstructions (topLeftCorner,(0,
     --  getIDfromLocation :: Location -> IDLocations -> Int
         getIDfromLocation findXY = fst . head . filter (\(_,lXY) -> lXY == findXY) 
 
-
-makeGridRemainingRows :: Instructions -> IDLocations -> Int -> IDLocations
-makeGridRemainingRows instructions clss workedColumn
-    | linkedLocations == [] = clss
-    | otherwise             = clss ++ makeGridRemainingRows nextInstructions nextLocations (workedColumn + 1)
-        where
-            haveLocation        = map fst $ filter (\(_,(_,y)) -> y <= workedColumn) clss
-            linkedLocations     = [ (i,(head lis,(lX,lY+1))) | 
-                                        (i,(lX,lY)) <- clss, 
-                                        let lis = getLinkedIDs i haveLocation instructions,
-                                        lis /= [] ]
-            nextLocations       = map snd linkedLocations
-            nextInstructions    = removeLinkedIDs instructions $ map (\(l1,(l2,_)) -> (l1,l2)) linkedLocations
-
-getLinkedIDs :: Int -> [Int] -> Instructions -> [Int]
-getLinkedIDs i haveLocation instructions = [ l | l <- ls, not (elem l haveLocation) ]
-    where
-        ls = map fst $ filter (\(_,ls) -> elem i ls) instructions
- 
 makeGridRow1 :: Instructions -> IDLocations -> Int -> (Instructions,IDLocations)
 makeGridRow1 instructions clss rightID
     | il == [] || ict == [] = error $ "  * * * Instruction NOT found! * * *  " ++ show instructions
@@ -165,6 +127,43 @@ makeGridRow1 instructions clss rightID
             ict                 = getInstruction rightID nextInstructions -- helper for corner / border test
             cornerTest          = (length . snd . head) ict
 
+removeLinkedID :: Instructions -> IDPair -> Instructions
+removeLinkedID instructions (si,li)   
+    | selected1    == [] || selected2    == []  = instructions      -- not sure but this seems to work 0K. 
+    | removedLink1 == [] && removedLink2 == []  =                                           remainingInstructions
+    | removedLink1 == []                        = [(li,removedLink2)]                   ++  remainingInstructions
+    | removedLink2 == []                        = [(si,removedLink1)]                   ++  remainingInstructions
+    | otherwise                                 = [(si,removedLink1),(li,removedLink2)] ++  remainingInstructions
+        where
+            selected1                   = filter (\(i,_) -> i == si) instructions
+            selected2                   = filter (\(i,_) -> i == li) instructions
+            selectedInstructionLink1    = snd $ head selected1
+            removedLink1                = filter (/= li) selectedInstructionLink1
+            selectedInstructionLink2    = snd $ head selected2
+            removedLink2                = filter (/= si) selectedInstructionLink2
+            remainingInstructions       = filter (\(i,_) -> i /= si && i /= li) instructions
+
+makeGridRemainingRows :: Instructions -> IDLocations -> Int -> IDLocations
+makeGridRemainingRows instructions clss workedColumn
+    | linkedLocations == [] = clss
+    | otherwise             = clss ++ makeGridRemainingRows nextInstructions nextLocations (workedColumn + 1)
+        where
+            haveLocation        = map fst $ filter (\(_,(_,y)) -> y <= workedColumn) clss
+            linkedLocations     = [ (i,(head lis,(lX,lY+1))) | 
+                                        (i,(lX,lY)) <- clss, 
+                                        let lis = getLinkedIDs i haveLocation instructions,
+                                        lis /= [] ]
+            nextLocations       = map snd linkedLocations
+            nextInstructions    = removeLinkedIDs instructions $ map (\(l1,(l2,_)) -> (l1,l2)) linkedLocations
+        --  removeLinkedIDs :: Instructions -> IDPairs -> Instructions
+            removeLinkedIDs instructions []             = instructions
+            removeLinkedIDs instructions (lp12:rls)  = removeLinkedIDs (removeLinkedID instructions lp12) rls
+
+getLinkedIDs :: Int -> [Int] -> Instructions -> [Int]
+getLinkedIDs i haveLocation instructions = [ l | l <- ls, not (elem l haveLocation) ]
+    where
+        ls = map fst $ filter (\(_,ls) -> elem i ls) instructions
+ 
 nextIDRowRight :: [Int] -> Instructions -> [Int] -> Int
 nextIDRowRight lls instructions worked
     | nextIDs == [] = error $ "  * * * Next ID NOT found! * * *  " ++ show worked
@@ -174,6 +173,9 @@ nextIDRowRight lls instructions worked
                             l <- lls, 
                             not (elem l worked), 
                             let (_,nls) = head (getInstruction l instructions) ]
+
+getInstruction :: Int -> Instructions -> Instructions
+getInstruction cID = filter (\(i,_) -> i == cID)  
 
 getLocationFromGrid :: Int -> Grid -> Location
 getLocationFromGrid _   []      = error "  * * * No grid data available * * *  "
@@ -186,35 +188,10 @@ getLocationFromGrid gID grid
             locations = [ (x,y) |   x <- [0..maxX - 1],
                                     y <- [0..maxY - 1],
                                     gID == grid !! y !! x  ]
-        
-findMiddleID :: Grid -> Int
-findMiddleID grid = grid !! (my `div` 2) !! (mx `div` 2)
-    where
-        mx = length $ head grid 
-        my = length grid
 
 -- ----------- ----------- ----------- ----------- ----------- ----------- ----------- ---------
 -- Part two
 --
-
-rotate_90_cw :: [[a]] -> [[a]]
-rotate_90_cw matrix = [[ matrix !! (ny-y-1) !! x | y <- [0..ny-1]] | x <- [0..nx-1]]
-    where
-        ny = length matrix
-        nx = length $ head matrix
-
-allRotationsAndTranspose :: Grid -> Grids
-allRotationsAndTranspose grid0 = [ grid0, grid90, grid180, grid270, gridt0, gridt90, gridt180, gridt270 ]
-    where
-        grid90  = rotate_90_cw grid0
-        grid180 = rotate_90_cw grid90
-        grid270 = rotate_90_cw grid180
-        --
-        gridt0      = transpose grid0
-        gridt90     = rotate_90_cw gridt0
-        gridt180    = rotate_90_cw gridt90
-        gridt270    = rotate_90_cw gridt180
-
 spot2026 :: Grid -> Location
 spot2026 grid = sumPairs locationID2026 delta1   -- (44,57)
     where
@@ -229,6 +206,23 @@ spot2026 grid = sumPairs locationID2026 delta1   -- (44,57)
         -- The light with ID 2 goes at coordinates 29,59.
         -- The light with ID 3 goes at coordinates 56,35.
         
+allRotationsAndTranspose :: Grid -> Grids
+allRotationsAndTranspose grid0 = [ grid0, grid90, grid180, grid270, gridt0, gridt90, gridt180, gridt270 ]
+    where
+        grid90  = rotate_90_cw grid0
+        grid180 = rotate_90_cw grid90
+        grid270 = rotate_90_cw grid180
+        --
+        gridt0      = transpose grid0
+        gridt90     = rotate_90_cw gridt0
+        gridt180    = rotate_90_cw gridt90
+        gridt270    = rotate_90_cw gridt180
+    --  rotate_90_cw :: [[a]] -> [[a]]
+        rotate_90_cw matrix = [[ matrix !! (ny-y-1) !! x | y <- [0..ny-1]] | x <- [0..nx-1]]
+            where
+                ny = length matrix
+                nx = length $ head matrix
+
 findMatch :: Grids -> IDLocations -> Grid
 findMatch []            _                = error "  * * * Grid NOT found! * * *   "
 findMatch (grid:rgrids) knownCoordinates
@@ -252,7 +246,6 @@ sumPairs (x1,y1) (x2,y2) = (x1+x2,y1+y2)
 -- ----------- ----------- ----------- ----------- ----------- ----------- ----------- ---------
 -- Helper code for pretty printing 
 --
-
 prettyGrid :: Grid -> IO ()
 prettyGrid = printSList . map (concat . map prettyGridID)
     where
