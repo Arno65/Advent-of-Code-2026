@@ -109,9 +109,9 @@ iterateSumAnyButtonPresses pressCount values buttons
 main :: IO ()
 main = do   putStrLn "Advent of Code 2026 - day 5  (Haskell)"
             buttons <- parseButtonString <$> readFile filename            
-            putStr "The sum of every number reachable in at most three button presses is:  "
+            putStr "The sum of every number reachable in at most three button presses is: "
             print $ sumButtonsPresses 3 buttons
-            putStr "The sum of every number reachable in any button presses is:            "
+            putStr "The sum of every number reachable in any number of button presses is: "
             print $ sumButtonsPresses endless buttons
             putStrLn "0K.\n"
         
